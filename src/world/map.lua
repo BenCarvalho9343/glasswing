@@ -23,7 +23,7 @@ function Map.new(mapPath)
         for y = 1, self.map.height do
             for x = 1, self.map.width do
                 local tile = layer.data[y][x]
-                if tile then
+                if tile and tile ~= 0 then
                     local tileX = (x - 1) * self.map.tilewidth
                     local tileY = (y - 1) * self.map.tileheight + offsetY
                     local rect = {
