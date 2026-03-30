@@ -16,7 +16,31 @@ return {
     {
       name = "tiles",
       firstgid = 1,
-      filename = "../../../tiles.tsx"
+      class = "",
+      tilewidth = 32,
+      tileheight = 32,
+      spacing = 0,
+      margin = 0,
+      columns = 2,
+      image = "../sprites/tiles.png",
+      imagewidth = 64,
+      imageheight = 32,
+      objectalignment = "unspecified",
+      tilerendersize = "tile",
+      fillmode = "stretch",
+      tileoffset = {
+        x = 0,
+        y = 0
+      },
+      grid = {
+        orientation = "orthogonal",
+        width = 32,
+        height = 32
+      },
+      properties = {},
+      wangsets = {},
+      tilecount = 2,
+      tiles = {}
     }
   },
   layers = {
@@ -27,7 +51,7 @@ return {
       width = 40,
       height = 20,
       id = 1,
-      name = "Tile Layer 1",
+      name = "platforms",
       class = "",
       visible = true,
       opacity = 1,
@@ -93,7 +117,7 @@ return {
           name = "exitLeft",
           type = "",
           shape = "rectangle",
-          x = 1262.84,
+          x = 0,
           y = 10.0491,
           width = 16.7485,
           height = 630.862,
