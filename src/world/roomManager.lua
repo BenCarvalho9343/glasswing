@@ -32,6 +32,7 @@ function RoomManager.new()
     self.fadeDirection = "out"  -- "out" = fading to black, "in" = fading from black
     self.fadeSpeed = 2.0
     self.onTransitionComplete = nil
+    self.transitionLockTimer = 0
     return self
 end
 
@@ -63,17 +64,37 @@ function RoomManager:loadRoom(roomName, spawnPointName)
 
             -- Override spawn point if specified
             if spawnPointName and obj.name == spawnPointName then
-                self.currentMap.spawnX = obj.x
-                self.currentMap.spawnY = obj.y + self.currentMap.offsetY
+                -- If we are spawning from an exit rectangle, nudge inward so we do not
+                -- instantly overlap the transition zone and bounce back.
+                if obj.shape == "rectangle" then
+                    local spawnBuffer = 80
+                    if obj.name == "exitLeft" then
+                        self.currentMap.spawnX = obj.x + obj.width + spawnBuffer
+                        self.currentMap.spawnY = obj.y + self.currentMap.offsetY
+                    elseif obj.name == "exitRight" then
+                        self.currentMap.spawnX = obj.x - spawnBuffer
+                        self.currentMap.spawnY = obj.y + self.currentMap.offsetY
+                    else
+                        self.currentMap.spawnX = obj.x
+                        self.currentMap.spawnY = obj.y + self.currentMap.offsetY
+                    end
+                else
+                    self.currentMap.spawnX = obj.x
+                    self.currentMap.spawnY = obj.y + self.currentMap.offsetY
+                end
             end
         end
+    end
+
+    if spawnPointName then
+        self.transitionLockTimer = 0.25
     end
 
     return self.currentMap
 end
 
 function RoomManager:checkTransitions(player)
-    if self.fading then return end
+    if self.fading or self.transitionLockTimer > 0 then return end
 
     for _, zone in ipairs(self.triggerZones) do
         local overlapX = player.x < zone.x + zone.width and player.x + player.width > zone.x
@@ -98,6 +119,10 @@ function RoomManager:startFade(direction)
 end
 
 function RoomManager:update(dt, player, onRoomChange)
+    if self.transitionLockTimer > 0 then
+        self.transitionLockTimer = math.max(0, self.transitionLockTimer - dt)
+    end
+
     if not self.fading then return end
 
     if self.fadeDirection == "out" then
