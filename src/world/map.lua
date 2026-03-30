@@ -16,6 +16,7 @@ function Map.new(mapPath)
 
     -- Calculate vertical offset so map fills the screen
     local offsetY = love.graphics.getHeight() - (self.map.height * self.map.tileheight)
+    self.offsetY = offsetY
 
     if self.map.layers["platforms"] then
         local layer = self.map.layers["platforms"]

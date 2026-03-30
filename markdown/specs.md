@@ -1,49 +1,84 @@
-GLASS WING - Final Technical Specifications
+GLASS WING - Technical Specifications (Love2D/Lua)
 
-1. Canvas Resolution: 640x360 (Scaled 2x)
+1. Runtime and Window
 
-The Choice: Internal Resolution of 640x360, scaled up via CSS to fit the browser window.
+Engine: Love2D 11.5
 
-Why: * This is exactly 1/3rd of 1080p, maintaining a perfect 16:9 aspect ratio.
+Window Target:
+- Width: 1280
+- Height: 720
+- Resizable: false
 
-The "Pixel Art" Advantage: Working with smaller numbers makes math much easier (e.g., a 32px character feels "right" on a 360px high screen).
+Source of truth: conf.lua
 
-Performance: Your MacBook won't have to calculate physics for a massive 4K canvas; it stays lightning-fast even with hundreds of glass particles.
+2. Performance and Update Model
 
-Implementation: Set canvas.width = 640 and canvas.height = 360. Use CSS image-rendering: pixelated; to keep everything sharp.
+Update Loop:
+- Uses Love2D callbacks: love.load, love.update(dt), love.draw, love.keypressed
 
-2. Sound Direction: "The Rhythm of the Glass"
+Performance Goal:
+- Stable frame pacing during dash, enemy collisions, camera shake, and shard spawning
 
-The Strategy: Code Logic First, Audio Late.
+Timing Rule:
+- Movement and gameplay calculations should scale with dt where appropriate
 
-Implementation Plan: * In your Player and Enemy classes, create "Sound Trigger" functions (e.g., this.playShatter()).
+3. Core Gameplay Specs
 
-For now, just leave these functions empty or have them console.log("SHATTER").
+Player:
+- Jump with coyote time support
+- Dash state with cooldown/reset behavior
+- Directional dash enabled by upgrade progression
 
-The Aesthetic: The music should be "Low-Fi/Ambient" while exploring (Hollow Knight style), but switch to "Heavy Synth/Distorted" during high-speed combat chains.
+Enemy:
+- Sentinel-like AI with patrol/chase/windup/dash/cooldown states
+- Telegraph before charge behavior for fair reaction windows
 
-Key SFX: You only need three sounds to make the game feel "real": A high-pitched Glass Clink (Dash), a Heavy Crunch (Kill), and a Wind Whoosh (Jump).
+Combat Interaction:
+- Dash overlap kills enemy
+- Successful dash kill triggers upward recoil + dash refresh
 
-3. Caelum Design: The "Glow-Trim" Silhouette
+4. World and Content Specs
 
-The Choice: Abstract Silhouette with Neon Highlights.
+Map Format:
+- Tiled Lua exports under assets/maps
 
-Visual Detail: * Caelum should be a dark, nearly black silhouette (to match the "Shadow Pilot" lore).
+Collision:
+- Tile collision integrated through bump world in map loader
 
-The "Wing" Highlight: His wings should be bright, translucent blue/cyan.
+Rooms:
+- Room graph and exits controlled by room manager
+- Transition effect: fade out/in with spawnpoint handoff
 
-The "Trail": When he moves at high speed, he should leave a faint neon "after-image."
+Map Convention Requirement:
+- Room tile and object layer naming must match loader expectations
 
-Why: * Ease of Animation: A silhouette is much easier to animate than a detailed human face/armor.
+5. Narrative and UI Specs
 
-Readability: In a fast-paced game like Katana ZERO, the player needs to see where they are instantly. A glowing blue wing against a dark background is perfectly readable.
+Dialogue:
+- Typewriter effect in dialogue engine
+- Speaker-tag styling (including echo voice styling)
 
-Prototyping: You can start with a simple black rectangle with a blue line on the back. It will look "styled" immediately without needing professional art.
+Inventory:
+- Tracks shard count and wing upgrades
 
-4. Summary of Developer Workflow
+Story Trigger Pattern:
+- Progression events are condition-driven in game state (location, shard count, flags)
 
-Stage 1: Code the 640x360 "Graybox" (Rectangles only).
+6. Audio Strategy
 
-Stage 2: Add the Neon Silhouette art for Caelum.
+Current Approach:
+- Mechanics and narrative flow first
 
-Stage 3: Hook up the "Shatter" sounds once the movement is 100% perfect.
+Planned Hookup:
+- Add SFX and music once movement, encounters, and story triggers are stable
+
+7. Development Workflow
+
+Run Command:
+- love --console .
+
+Milestone Rule:
+- Each milestone should be playable end-to-end before broadening scope
+
+Documentation Rule:
+- Technical docs must remain aligned with Love2D/Lua implementation
