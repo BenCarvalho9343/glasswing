@@ -42,8 +42,6 @@ function Animator:draw(x, y, facingRight)
     local imgW = anim.image:getWidth()
     local imgH = anim.image:getHeight()
 
-    print(self.currentAnim, "frame:", self.currentFrame, "frameW:", self.frameW, "imgW:", imgW, "quadX:", (self.currentFrame - 1) * self.frameW)
-
     local scale = 2
     local scaleX = facingRight and -scale or scale
 

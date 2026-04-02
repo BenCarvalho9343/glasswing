@@ -22,10 +22,11 @@ local StateManager
 local elaraTriggered = false
 local titleTriggered = false
 local tutorialComplete = false
+local bgImage = love.graphics.newImage("assets/sprites/bg_gilded.png")
 
 local function spawnEnemiesForRoom(roomName, tiles)
     if roomName == "room1" then
-        return { Enemy.new(600, 300, tiles) }
+        return { Enemy.new(1700, 300, tiles) }
     elseif roomName == "room2" then
         return {
             Enemy.new(400, 300, tiles),
@@ -96,6 +97,8 @@ end
 
 local function changeRoom(roomName, spawnAt)
     local newMap = roomManager:loadRoom(roomName, spawnAt)
+    local mapPixelW = newMap.map.width * newMap.map.tilewidth
+    camera:setBounds(mapPixelW, newMap.map.height * newMap.map.tileheight)
     enemies = spawnEnemiesForRoom(roomName, newMap.tiles)
     shards = {}
 
@@ -120,6 +123,9 @@ function game.enter()
     elaraTriggered = not tutorialComplete and false or elaraTriggered
 
     local startMap = roomManager:loadRoom("room1", nil)
+    local mapPixelW = startMap.map.width * startMap.map.tilewidth
+    camera:setBounds(mapPixelW, startMap.map.height * startMap.map.tileheight)
+
     player = Player.new(startMap.spawnX, startMap.spawnY, startMap.world)
 
     if tutorialComplete then
@@ -169,8 +175,8 @@ function game.update(dt)
 end
 
 function game.draw()
-    love.graphics.setColor(0.05, 0.08, 0.12)
-    love.graphics.rectangle("fill", 0, 0, love.graphics.getWidth(), love.graphics.getHeight())
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.draw(bgImage, 0, 0)
 
     camera:apply()
         roomManager.currentMap:draw()
