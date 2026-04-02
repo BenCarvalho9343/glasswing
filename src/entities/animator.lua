@@ -1,15 +1,16 @@
 -- src/entities/animator.lua
--- Handles sprite animation for any entity
 
 local Animator = {}
 Animator.__index = Animator
 
-function Animator.new(animations, defaultAnim)
+function Animator.new(animations, defaultAnim, frameW, frameH)
     local self = setmetatable({}, Animator)
     self.animations = animations
     self.currentAnim = defaultAnim
     self.currentFrame = 1
     self.timer = 0
+    self.frameW = frameW
+    self.frameH = frameH
     return self
 end
 
@@ -34,18 +35,21 @@ function Animator:switch(animName)
     self.timer = 0
 end
 
-function Animator:draw(x, y, facingRight, frameW, frameH)
+function Animator:draw(x, y, facingRight)
     local anim = self.animations[self.currentAnim]
     if not anim then return end
+
+    local imgW = anim.image:getWidth()
+    local imgH = anim.image:getHeight()
 
     local scale = 2
     local scaleX = facingRight and -scale or scale
 
     local quad = love.graphics.newQuad(
-        (self.currentFrame - 1) * frameW,
+        (self.currentFrame - 1) * self.frameW,
         0,
-        frameW,
-        frameH,
+        self.frameW,
+        self.frameH,
         anim.image:getWidth(),
         anim.image:getHeight()
     )
@@ -54,7 +58,7 @@ function Animator:draw(x, y, facingRight, frameW, frameH)
     love.graphics.draw(
         anim.image,
         quad,
-        facingRight and x + frameW * scale or x,
+        facingRight and x + self.frameW * scale or x,
         y,
         0,
         scaleX,

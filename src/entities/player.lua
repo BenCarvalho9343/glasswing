@@ -54,6 +54,8 @@ function Player.new(x, y, bumpWorld)
     -- Load sprites
     local idleImage = love.graphics.newImage("assets/sprites/caelum_idle.png")
     local runImage = love.graphics.newImage("assets/sprites/caelum_run.png")
+    local dashImage = love.graphics.newImage("assets/sprites/caelum_dash.png")
+    local jumpImage = love.graphics.newImage("assets/sprites/caelum_jump.png")
 
     self.frameW = 32
     self.frameH = 48
@@ -61,7 +63,9 @@ function Player.new(x, y, bumpWorld)
     self.animator = Animator.new({
         idle = { image = idleImage, frames = 4, speed = 0.15 },
         run  = { image = runImage,  frames = 4, speed = 0.1  },
-    }, "idle")
+        dash = { image = dashImage, frames = 4, speed = 0.05 },
+        jump = { image = jumpImage, frames = 5, speed = 0.1  },
+    }, "idle", 32, 48)
     bumpWorld:add(self, x, y, self.width, self.height)
 
     return self
@@ -74,8 +78,10 @@ function Player:update(dt)
         return
     end
     -- Update animation state
-    if self.isDashing then
-        self.animator:switch("run")
+if self.isDashing then
+        self.animator:switch("dash")
+    elseif not self.onGround and math.abs(self.vy) > 10 then
+        self.animator:switch("jump")
     elseif math.abs(self.vx) > 0 then
         self.animator:switch("run")
     else
@@ -253,6 +259,7 @@ function Player:triggerHitStop(duration)
 end
 
 function Player:draw()
+    self.animator:draw(self.x, self.y, self.facingRight)
     -- Draw ghost trail
     for _, ghost in ipairs(self.ghosts) do
         love.graphics.setColor(0.4, 0.7, 1.0, ghost.alpha)

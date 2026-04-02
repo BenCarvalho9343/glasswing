@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "Glass Wing (Love2D)",
+      "runtimeExecutable": "love",
+      "runtimeArgs": ["--console", "."],
+      "port": null
+    }
+  ]
+}

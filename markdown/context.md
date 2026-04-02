@@ -4,60 +4,79 @@ PROJECT CONTEXT: GLASS WING
 
 Title: Glass Wing
 
-Genre: High-speed Precision Action-Platformer.
+Genre: High-speed precision action-platformer.
 
-Primary Inspirations: * Katana ZERO: For the one-hit lethality, room-clearing speed, and "Time-Slow" mechanics.
+Primary Inspirations:
+- Katana ZERO for lethal speed, impact rhythm, and room pressure
+- Hollow Knight for traversal precision, atmosphere, and checkpoint pacing
+- Celeste for dash-centric challenge readability
 
-Hollow Knight: For the precise "pogo" movement (down-striking to bounce), atmospheric world-building, and tight platforming.
+2. Current Platform and Stack
 
-Celeste: For the dash-reset mechanics and screen-by-screen challenge.
+Engine: Love2D 11.5
 
-2. The "Game Feel" (The Secret Sauce)
+Language: Lua
 
-Verticality: Unlike most platformers, the player "climbs" the level by chain-killing enemies in the air.
+Environment: macOS + VS Code + terminal run loop
 
-The Pop Recoil: On a successful dash-kill, the player is launched upward (vy = -12) and their dash is instantly reset.
+Run Command:
+- love --console .
 
-Fragility: The player’s wings are made of glass. Staying on the ground is dangerous due to "The Corrupt" fog.
+Architecture:
+- State-driven flow (menu, cutscene, game, title)
+- Entity modules (player, enemy, shard)
+- World modules (map, room manager, camera)
+- Dialogue and UI modules for narrative delivery and progression
 
-Zero Latency: Movement must be "snappy"—reaching max speed in 1 frame (no sliding/ice-physics).
+3. Gameplay Identity (What Must Stay True)
 
-Juice: Heavy use of "Hit-Stop" (freezing the game for 3-5 frames on impact) and "Screenshake" for visceral feedback.
+Verticality:
+- Player climbs through encounter chaining and dash resets
 
-3. Narrative & World
+Pop Recoil:
+- Dash-kill launches player upward and returns dash availability
 
-The Setting: A world drowned in a sentient toxic fog ("The Corrupt") that stays at sea level. Humanity survives on the tops of massive skyscrapers ("The Spires").
+Fragility:
+- Staying low and static is dangerous; movement should feel urgent
 
-The Protagonist: Caelum, a scavenger whose "Glass Wings" are shattered.
+Snappy Control:
+- Inputs should feel immediate and readable during high-speed actions
 
-The Hook: The very glass used to survive (and used by the player to fight) is actually what is creating the fog. The player must climb from the foggy bottom to the sun-drenched peak.
+Juice:
+- Hit-stop, screenshake, ghost trail, and shard visuals reinforce impact
 
-Visual Style: "Gothic Neon." Dark, hand-drawn silhouettes for the background (like City of Tears) contrasted with bright, glowing neon "Glass" effects for the player and enemies.
+4. Narrative Identity
 
-4. Technical Stack
+World:
+- The Drowned Silence, where toxic fog consumed the old world
 
-Environment: MacBook + VS Code + Vite.
+Player:
+- Caelum, a courier/scavenger whose glass wings shatter in the opening
 
-Language: Vanilla JavaScript (ES6 Classes).
+Core Twist:
+- Prismatic glass enables survival but also drives the world's collapse
 
-Engine: "Pure Code" / Custom Engine using HTML5 Canvas API (No Phaser/Unity).
-
-Architecture: * requestAnimationFrame game loop.
-
-AABB (Axis-Aligned Bounding Box) for collisions.
-
-State-Machine based player logic.
-
-Delta Time (dt) scaling for 120Hz/60Hz Mac compatibility.
+Current Story Coverage in Playable Code:
+- Intro cutscene narration
+- Elara intro dialogue
+- Sentinel encounter and shard loop
+- Directional dash unlock and title card beat
 
 5. Current Development State
 
-Concept: Finalized.
+Implemented:
+- Core movement and dash with directional upgrade path
+- Basic Sentinel AI with patrol/chase/windup/dash
+- Room transitions with fade
+- Dialogue typewriter and inventory tracking
 
-Movement Prototype: "Feel" verified via web-prototype (snappy jump, directional dash, recoil-on-hit).
+In Progress:
+- Expanding beyond early Act 1 room set
+- Integrating Echo and Memory Core progression into gameplay loop
 
-Next Steps: Setting up the Vite project structure in VS Code and implementing the Player.js class with "Coyote Time" and "Input Buffering."
+6. Immediate Priorities
 
-6. Keywords for Future Prompts
-
-"AABB Collisions", "State Machine", "Input Buffer", "Coyote Time", "Vanilla JS Canvas", "Hit-stop logic", "Parallax scrolling", "Delta Time scaling".
+1. Keep all technical planning and docs aligned with Love2D/Lua.
+2. Fix content/data mismatches that block room scaling.
+3. Add story-driven collectibles and triggers room-by-room.
+4. Grow from tutorial slice into full Act 1 progression.

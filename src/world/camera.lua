@@ -18,15 +18,25 @@ function Camera:shake(intensity)
     self.shakeIntensity = intensity
 end
 
+function Camera:setBounds(mapPixelW, mapPixelH)
+    self.mapPixelW = mapPixelW
+    self.mapPixelH = mapPixelH
+end
+
 function Camera:update(dt, targetX, targetY)
     local screenW = love.graphics.getWidth()
     local screenH = love.graphics.getHeight()
 
-    local goalX = targetX - screenW / 2
-    local goalY = targetY - screenH / 2
+    -- Horizontal: follow player, clamp to map bounds
+    if self.mapPixelW and self.mapPixelW > screenW then
+        local desiredX = targetX - screenW / 2
+        self.x = math.max(0, math.min(desiredX, self.mapPixelW - screenW))
+    else
+        self.x = 0
+    end
 
-    self.x = self.x + (goalX - self.x) * self.smoothing * dt
-    self.y = self.y + (goalY - self.y) * self.smoothing * dt
+    -- Vertical: always locked (map height <= screen height)
+    self.y = 0
 
     -- Decay shake
     self.shakeIntensity = self.shakeIntensity * 0.9

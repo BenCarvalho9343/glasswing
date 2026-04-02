@@ -6,6 +6,7 @@ local TYPEWRITER_SPEED = 0.03
 local BOX_PADDING = 20
 local BOX_HEIGHT = 160
 local BOX_Y_OFFSET = 40
+local PORTRAIT_SIZE = 120
 
 local active = false
 local lines = {}
@@ -15,6 +16,17 @@ local charTimer = 0
 local charIndex = 0
 local onCompleteCallback = nil
 local fullTextShown = false
+
+-- Load portraits keyed by speaker name
+local portraits = {}
+local portraitPaths = {
+    ["Elara"]  = "assets/sprites/elaraPortrait.png",
+    ["Caelum"] = "assets/sprites/caelumPortrait.png",
+}
+for speaker, path in pairs(portraitPaths) do
+    local ok, img = pcall(love.graphics.newImage, path)
+    if ok then portraits[speaker] = img end
+end
 
 function DialogueEngine.start(dialogueLines, onComplete)
     active = true
@@ -44,7 +56,7 @@ function DialogueEngine.update(dt)
         if charTimer >= TYPEWRITER_SPEED then
             charTimer = 0
             charIndex = charIndex + 1
-displayedText = string.sub(fullText, 1, charIndex)
+            displayedText = string.sub(fullText, 1, charIndex)
             if charIndex >= #fullText then
                 fullTextShown = true
             end
@@ -61,26 +73,45 @@ function DialogueEngine.draw()
     local boxY = screenH - BOX_HEIGHT - BOX_Y_OFFSET
     local boxW = screenW - (BOX_PADDING * 2)
 
+    -- Draw box background and border
     love.graphics.setColor(0.05, 0.05, 0.1, 0.92)
     love.graphics.rectangle("fill", boxX, boxY, boxW, BOX_HEIGHT, 8, 8)
-
     love.graphics.setColor(0.4, 0.6, 0.9, 0.8)
     love.graphics.rectangle("line", boxX, boxY, boxW, BOX_HEIGHT, 8, 8)
 
     local line = lines[currentLine]
     if not line then return end
 
--- Use echo font for echo logs, dialogue font for everything else
+    -- Portrait
+    local portrait = portraits[line.speaker]
+    local textX = boxX + BOX_PADDING
+    if portrait then
+        local pw = portrait:getWidth()
+        local ph = portrait:getHeight()
+        local scale = PORTRAIT_SIZE / math.max(pw, ph)
+        local portraitX = boxX + BOX_PADDING
+        local portraitY = boxY + (BOX_HEIGHT - PORTRAIT_SIZE) / 2
+        love.graphics.setColor(1, 1, 1, 1)
+        love.graphics.draw(portrait, portraitX, portraitY, 0, scale, scale)
+        -- Divider line between portrait and text
+        love.graphics.setColor(0.4, 0.6, 0.9, 0.4)
+        local divX = portraitX + PORTRAIT_SIZE + BOX_PADDING
+        love.graphics.line(divX, boxY + 16, divX, boxY + BOX_HEIGHT - 16)
+        textX = divX + BOX_PADDING
+    end
+
+    -- Use echo font for echo logs, dialogue font for everything else
     local textFont = (line.speaker == "ECHO 01") and Fonts.echo or Fonts.dialogue
     local speakerFont = (line.speaker == "ECHO 01") and Fonts.echo or Fonts.speaker
+    local textW = boxX + boxW - textX - BOX_PADDING
 
     love.graphics.setFont(speakerFont)
     love.graphics.setColor(0.5, 0.8, 1.0, 1)
-    love.graphics.print(line.speaker, boxX + BOX_PADDING, boxY + BOX_PADDING)
+    love.graphics.print(line.speaker, textX, boxY + BOX_PADDING)
 
     love.graphics.setFont(textFont)
     love.graphics.setColor(1, 1, 1, 1)
-    love.graphics.print(displayedText, boxX + BOX_PADDING, boxY + BOX_PADDING + 30)
+    love.graphics.printf(displayedText, textX, boxY + BOX_PADDING + 30, textW, "left")
 
     if fullTextShown then
         love.graphics.setFont(Fonts.small)

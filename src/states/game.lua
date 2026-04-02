@@ -8,22 +8,36 @@ local Shard = require("src/entities/shard")
 local Map = require("src/world/map")
 local Camera = require("src/world/camera")
 local Inventory = require("src/ui/inventory")
+local RoomManager = require("src/world/roomManager")
 local Fonts = require("src/ui/fonts")
 
 local game = {}
 local player
-local map
 local camera
+local inventory
+local roomManager
 local enemies
 local shards
-local inventory
 local StateManager
 local elaraTriggered = false
 local titleTriggered = false
 local tutorialComplete = false
+local bgImage = love.graphics.newImage("assets/sprites/bg_gilded.png")
+
+local function spawnEnemiesForRoom(roomName, tiles)
+    if roomName == "room1" then
+        return { Enemy.new(1700, 300, tiles) }
+    elseif roomName == "room2" then
+        return {
+            Enemy.new(400, 300, tiles),
+            Enemy.new(800, 300, tiles),
+        }
+    end
+    return {}
+end
 
 local function checkCombat()
-    for i, enemy in ipairs(enemies) do
+    for _, enemy in ipairs(enemies) do
         if not enemy.alive then goto continue end
 
         local overlapX = player.x < enemy.x + enemy.width and player.x + player.width > enemy.x
@@ -38,7 +52,6 @@ local function checkCombat()
                 love.timer.sleep(0.04)
                 player:triggerHitStop(0.05)
 
-                -- Drop shard where enemy died
                 if enemy.dropsShard then
                     table.insert(shards, Shard.new(enemy.x, enemy.y))
                 end
@@ -67,48 +80,59 @@ local function checkShards()
 end
 
 local function checkElaraProximity()
-    -- Trigger Elara upgrade dialogue when player has a shard
-    -- and is near the start of the map (where Elara is)
     if elaraTriggered then return end
     if inventory.shards < 1 then return end
     if not inventory.upgrades.directionalDash then
-        if player.x < 200 then
+        if player.x < 200 and roomManager.currentRoomName == "room1" then
             elaraTriggered = true
-DialogueEngine.start(dialogues.elara_upgrade, function()
+            DialogueEngine.start(dialogues.elara_upgrade, function()
                 inventory.upgrades.directionalDash = true
                 player.directionalDash = true
                 tutorialComplete = true
                 titleTriggered = true
-                print("Upgrade applied, directionalDash:", player.directionalDash)
             end)
         end
     end
 end
 
+local function changeRoom(roomName, spawnAt)
+    local newMap = roomManager:loadRoom(roomName, spawnAt)
+    local mapPixelW = newMap.map.width * newMap.map.tilewidth
+    camera:setBounds(mapPixelW, newMap.map.height * newMap.map.tileheight)
+    enemies = spawnEnemiesForRoom(roomName, newMap.tiles)
+    shards = {}
+
+    -- Remove player from old bump world and add to new one
+    player.bumpWorld:remove(player)
+    player.bumpWorld = newMap.world
+    player.x = newMap.spawnX
+    player.y = newMap.spawnY
+    newMap.world:add(player, player.x, player.y, player.width, player.height)
+end
+
 function game.enter()
     StateManager = require("src/stateManager")
-    map = Map.new("assets/maps/map1.lua")
-    player = Player.new(map.spawnX, map.spawnY, map.world)
+    roomManager = RoomManager.new()
     camera = Camera.new()
-
-    -- Restore upgrades to new player object
-    if tutorialComplete then
-        player.directionalDash = true
-    end
 
     if not inventory then
         inventory = Inventory.new()
     end
-    shards = {}
 
-    if not tutorialComplete then
-        elaraTriggered = false
-        titleTriggered = false
+    shards = {}
+    elaraTriggered = not tutorialComplete and false or elaraTriggered
+
+    local startMap = roomManager:loadRoom("room1", nil)
+    local mapPixelW = startMap.map.width * startMap.map.tilewidth
+    camera:setBounds(mapPixelW, startMap.map.height * startMap.map.tileheight)
+
+    player = Player.new(startMap.spawnX, startMap.spawnY, startMap.world)
+
+    if tutorialComplete then
+        player.directionalDash = true
     end
 
-    enemies = {
-        Enemy.new(600, 300, map.tiles),
-    }
+    enemies = spawnEnemiesForRoom("room1", startMap.tiles)
 
     if not tutorialComplete then
         DialogueEngine.start(dialogues.elara_intro, function()
@@ -124,15 +148,21 @@ function game.update(dt)
 
     if not DialogueEngine.isActive() then
         player:update(dt)
+
         for _, enemy in ipairs(enemies) do
             enemy:update(dt, player.x, player.y)
         end
+
         checkCombat()
         checkShards()
         checkElaraProximity()
+
+        -- Check room transitions
+        roomManager:checkTransitions(player)
+        roomManager:update(dt, player, changeRoom)
+
         camera:update(dt, player.x + player.width / 2, player.y + player.height / 2)
 
-        -- Title card trigger
         if titleTriggered then
             titleTriggered = false
             StateManager.switch("title")
@@ -145,11 +175,11 @@ function game.update(dt)
 end
 
 function game.draw()
-    love.graphics.setColor(0.05, 0.08, 0.12)
-    love.graphics.rectangle("fill", 0, 0, love.graphics.getWidth(), love.graphics.getHeight())
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.draw(bgImage, 0, 0)
 
     camera:apply()
-        map:draw()
+        roomManager.currentMap:draw()
         for _, shard in ipairs(shards) do
             shard:draw()
         end
@@ -165,9 +195,14 @@ function game.draw()
     love.graphics.print("HEALTH: " .. player.health .. " / " .. player.maxHealth, 20, 20)
     love.graphics.setColor(0.6, 0.9, 1.0)
     love.graphics.print("SHARDS: " .. inventory.shards, 20, 44)
+    love.graphics.setColor(0.8, 0.8, 0.8)
+    love.graphics.print("ROOM: " .. roomManager.currentRoomName, 20, 68)
 
     DialogueEngine.draw()
     inventory:draw()
+
+    -- Draw fade on top of everything
+    roomManager:drawFade()
 end
 
 function game.keypressed(key)
